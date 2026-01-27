@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,19 +19,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthtracker.R
 import com.example.healthtracker.viewmodel.LoginViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.example.healthtracker.ui.theme.*
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,9 +49,8 @@ fun LoginScreen(
     var passwordVisible by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
-    val activity = context as Activity
 
-    // Launcher nhận kết quả Google Sign-In
+    // Launcher for Google Sign-In
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -85,10 +82,10 @@ fun LoginScreen(
         GoogleSignIn.getClient(context, gso)
     }
 
+    // Background is handled globally by AppBackground in MainActivity
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
             .padding(horizontal = ((screenWidth.value * 0.06f).coerceIn(16f, 32f)).dp)
     ) {
         val maxH = maxHeight
@@ -116,15 +113,14 @@ fun LoginScreen(
                     Icon(
                         painter = painterResource(id = R.drawable.ic_back),
                         contentDescription = "Back",
-                        tint = Color(0xFF4CAF50)
+                        tint = PrimaryMint
                     )
                 }
 
                 Text(
                     text = "Log in",
-                    fontSize = ((maxH.value * 0.03f).coerceIn(20f, 28f)).sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4CAF50)
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = PrimaryMint
                 )
             }
 
@@ -140,10 +136,13 @@ fun LoginScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1B5E20),
-                    unfocusedBorderColor = Color.Gray,
-                    focusedLabelColor = Color(0xFF1B5E20),
-                    cursorColor = Color(0xFF1B5E20)
+                    focusedTextColor = OnSurfaceWhite,
+                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedBorderColor = PrimaryMint,
+                    unfocusedBorderColor = OnSurfaceGray,
+                    focusedLabelColor = PrimaryMint,
+                    unfocusedLabelColor = OnSurfaceGray,
+                    cursorColor = PrimaryMint
                 )
             )
 
@@ -160,15 +159,18 @@ fun LoginScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Text(if (passwordVisible) "Hide" else "Show", color = Color(0xFF1B5E20))
+                        Text(if (passwordVisible) "Hide" else "Show", color = PrimaryMint)
                     }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF1B5E20),
-                    unfocusedBorderColor = Color.Gray,
-                    focusedLabelColor = Color(0xFF1B5E20),
-                    cursorColor = Color(0xFF1B5E20)
+                    focusedTextColor = OnSurfaceWhite,
+                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedBorderColor = PrimaryMint,
+                    unfocusedBorderColor = OnSurfaceGray,
+                    focusedLabelColor = PrimaryMint,
+                    unfocusedLabelColor = OnSurfaceGray,
+                    cursorColor = PrimaryMint
                 )
             )
 
@@ -195,7 +197,7 @@ fun LoginScreen(
                     Text(
                         text = "Forgot your password?",
                         fontStyle = FontStyle.Italic,
-                        color = Color(0xFF007BFF)
+                        color = AccentBlue
                     )
                 }
             }
@@ -221,11 +223,12 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .height(((maxH.value * 0.07f).coerceIn(48f, 60f)).dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
+                    containerColor = PrimaryMint,
+                    contentColor = OnPrimaryDark
                 ),
+                shape = MaterialTheme.shapes.large
             ) {
-                Text("Log In", fontWeight = FontWeight.Bold)
+                Text("Log In", style = MaterialTheme.typography.titleMedium)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -233,9 +236,8 @@ fun LoginScreen(
             // OR text
             Text(
                 text = "OR",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.labelLarge,
+                color = OnSurfaceGray
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -250,10 +252,9 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .height(50.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black
+                    containerColor = SurfaceVariantDark,
+                    contentColor = OnSurfaceWhite
                 ),
-                border = ButtonDefaults.outlinedButtonBorder(enabled = true),
                 shape = MaterialTheme.shapes.large
             ) {
                 Row(
@@ -267,7 +268,7 @@ fun LoginScreen(
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Continue With Google", fontWeight = FontWeight.Medium)
+                    Text("Continue With Google", style = MaterialTheme.typography.labelLarge)
                 }
             }
 
@@ -278,12 +279,12 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Don't have an account? ")
+                Text("Don't have an account? ", color = OnSurfaceGray)
                 TextButton(onClick = onNavigateToSignup) {
                     Text(
                         "Sign up now",
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFFF5722)
+                        style = MaterialTheme.typography.labelLarge,
+                        color = AccentOrange
                     )
                 }
             }

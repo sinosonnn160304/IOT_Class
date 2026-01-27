@@ -1,7 +1,6 @@
 package com.example.healthtracker.ui.screen
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
@@ -11,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.healthtracker.ui.theme.*
 
 @Composable
 fun EditDeviceNameDialog(
@@ -27,8 +26,8 @@ fun EditDeviceNameDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E2E)),
-            shape = RoundedCornerShape(24.dp)
+            colors = CardDefaults.cardColors(containerColor = SurfaceContainerDark),
+            shape = MaterialTheme.shapes.large
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -37,7 +36,7 @@ fun EditDeviceNameDialog(
                 Icon(
                     Icons.Default.Edit,
                     contentDescription = null,
-                    tint = Color(0xFF4CAF50),
+                    tint = PrimaryMint,
                     modifier = Modifier.size(48.dp)
                 )
 
@@ -45,9 +44,8 @@ fun EditDeviceNameDialog(
 
                 Text(
                     "Edit Device Name",
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -58,12 +56,13 @@ fun EditDeviceNameDialog(
                     label = { Text("Device Name") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF4CAF50),
-                        unfocusedBorderColor = Color.Gray,
-                        focusedLabelColor = Color(0xFF4CAF50),
-                        unfocusedLabelColor = Color.Gray
+                        focusedTextColor = OnSurfaceWhite,
+                        unfocusedTextColor = OnSurfaceWhite,
+                        focusedBorderColor = PrimaryMint,
+                        unfocusedBorderColor = OnSurfaceGray,
+                        focusedLabelColor = PrimaryMint,
+                        unfocusedLabelColor = OnSurfaceGray,
+                        cursorColor = PrimaryMint
                     ),
                     singleLine = true
                 )
@@ -78,8 +77,9 @@ fun EditDeviceNameDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
-                        )
+                            contentColor = OnSurfaceWhite
+                        ),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true)
                     ) {
                         Text("Cancel")
                     }
@@ -87,9 +87,10 @@ fun EditDeviceNameDialog(
                         onClick = { if (name.isNotBlank()) onConfirm(name) },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50)
+                            containerColor = PrimaryMint,
+                            contentColor = OnPrimaryDark
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         enabled = name.isNotBlank()
                     ) {
                         Text("Save", fontWeight = FontWeight.Bold)

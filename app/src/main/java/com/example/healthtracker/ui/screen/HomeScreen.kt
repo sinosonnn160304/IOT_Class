@@ -5,8 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,16 +12,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.example.healthtracker.model.LightDevice
 import com.example.healthtracker.viewmodel.HomeViewModel
 import com.example.healthtracker.ui.screen.EditDeviceNameDialog
+import com.example.healthtracker.ui.theme.*
 
 /* =========================================================
    HOME SCREEN
@@ -58,118 +53,109 @@ fun HomeScreen(
         )
     }
 
-    Scaffold { padding ->
-        Box(
+    Scaffold(
+        containerColor = Color.Transparent // Transparent to show global AppBackground
+    ) { padding ->
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF1A1C2E), Color(0xFF121212))
-                    )
-                )
                 .padding(padding)
+                .padding(24.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = "Welcome\nBack To Your\nHome",
+                style = MaterialTheme.typography.displaySmall,
+                color = OnSurfaceWhite
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            /* ===== ROOM TABS ===== */
+            Row(verticalAlignment = Alignment.CenterVertically) {
+
+                LazyRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(rooms) { room ->
+                        RoomTab(
+                            name = room.name,
+                            isSelected = room.id == selectedRoomId,
+                            onClick = { selectedRoomId = room.id }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(SurfaceVariantDark)
+                        .clickable { onNavigateToRoomSelection() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Add, null, tint = PrimaryMint)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            val roomLights = lights.filter { it.roomId == selectedRoomId }
+
+            /* ===== HEADER ===== */
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-
-                Spacer(modifier = Modifier.height(20.dp))
-
                 Text(
-                    text = "Welcome\nBack To Your\nHome",
-                    color = Color.White,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 40.sp
+                    text = "${roomLights.size} Active Device",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
-
-                /* ===== ROOM TABS ===== */
-                Row(verticalAlignment = Alignment.CenterVertically) {
-
-                    LazyRow(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(rooms) { room ->
-                            RoomTab(
-                                name = room.name,
-                                isSelected = room.id == selectedRoomId,
-                                onClick = { selectedRoomId = room.id }
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.1f))
-                            .clickable { onNavigateToRoomSelection() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Add, null, tint = Color.White)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                val roomLights = lights.filter { it.roomId == selectedRoomId }
-
-                /* ===== HEADER ===== */
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${roomLights.size} Active Device",
-                        color = Color.White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    TextButton(
-                        onClick = {
-                            if (selectedRoomId.isNotEmpty()) {
-                                viewModel.addLight("New Light", selectedRoomId)
-                            }
-                        }
-                    ) {
-                        Text("Add +", color = Color.Gray)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                /* ===== CONTENT ===== */
-                if (roomLights.isEmpty()) {
-                    EmptyLightsState {
+                TextButton(
+                    onClick = {
                         if (selectedRoomId.isNotEmpty()) {
                             viewModel.addLight("New Light", selectedRoomId)
                         }
                     }
-                } else {
-                    roomLights.forEach { light ->
-                        LightCard(
-                            light = light,
-                            onClick = { onNavigateToLedControl(light.id) },
-                            onToggle = { isOn ->
-                                viewModel.updateLight(
-                                    light.copy(isOn = isOn)
-                                )
-                            },
-                            onDelete = {
-                                viewModel.deleteLight(light.id)
-                            },
-                            onEdit = {
-                                editingLight = light
-                            }
-                        )
+                ) {
+                    Text("Add +", color = PrimaryMint, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            /* ===== CONTENT ===== */
+            if (roomLights.isEmpty()) {
+                EmptyLightsState {
+                    if (selectedRoomId.isNotEmpty()) {
+                        viewModel.addLight("New Light", selectedRoomId)
                     }
+                }
+            } else {
+                roomLights.forEach { light ->
+                    LightCard(
+                        light = light,
+                        onClick = { onNavigateToLedControl(light.id) },
+                        onToggle = { isOn ->
+                            viewModel.updateLight(
+                                light.copy(isOn = isOn)
+                            )
+                        },
+                        onDelete = {
+                            viewModel.deleteLight(light.id)
+                        },
+                        onEdit = {
+                            editingLight = light
+                        }
+                    )
                 }
             }
         }
@@ -188,18 +174,18 @@ fun RoomTab(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MaterialTheme.shapes.medium)
             .background(
-                if (isSelected) Color.White.copy(alpha = 0.2f)
-                else Color.Transparent
+                if (isSelected) PrimaryMint else SurfaceVariantDark
             )
             .clickable { onClick() }
             .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         Text(
             text = name,
-            color = if (isSelected) Color.White else Color.Gray,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            color = if (isSelected) OnPrimaryDark else OnSurfaceGray,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (isSelected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium
         )
     }
 }
@@ -222,14 +208,14 @@ fun EmptyLightsState(
         Box(
             modifier = Modifier
                 .size(100.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.05f)),
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(SurfaceVariantDark.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Default.Lightbulb,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.1f),
+                tint = OnSurfaceGray.copy(alpha = 0.5f),
                 modifier = Modifier.size(60.dp)
             )
         }
@@ -238,7 +224,8 @@ fun EmptyLightsState(
 
         Text(
             text = "You don't have any smart-lights\nconnected yet.",
-            color = Color.White.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = OnSurfaceGray,
             textAlign = TextAlign.Center
         )
 
@@ -246,10 +233,14 @@ fun EmptyLightsState(
 
         Button(
             onClick = onAddLight,
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.large,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PrimaryMint,
+                contentColor = OnPrimaryDark
+            ),
             modifier = Modifier.fillMaxWidth(0.7f)
         ) {
-            Text("Add new lights")
+            Text("Add new lights", style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -266,40 +257,41 @@ fun LightCard(
     onDelete: () -> Unit,
     onEdit: () -> Unit
 ) {
-    Card(
+    ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(
+        colors = CardDefaults.elevatedCardColors(
             containerColor = if (light.isOn) 
-                Color(0xFF1E3A2E).copy(alpha = 0.6f) 
+                SurfaceVariantDark 
             else 
-                Color.White.copy(alpha = 0.05f)
+                SurfaceDark.copy(alpha = 0.5f)
         ),
-        shape = RoundedCornerShape(16.dp)
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
             Box(
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(CircleShape)
+                    .clip(MaterialTheme.shapes.small)
                     .background(
                         if (light.isOn)
-                            Color(0xFF4CAF50).copy(alpha = 0.3f)
+                            PrimaryMint.copy(alpha = 0.2f)
                         else
-                            Color.Gray.copy(alpha = 0.2f)
+                            OnSurfaceGray.copy(alpha = 0.1f)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.Lightbulb,
                     contentDescription = null,
-                    tint = if (light.isOn) Color(0xFF4CAF50) else Color.Gray,
+                    tint = if (light.isOn) PrimaryMint else OnSurfaceGray,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -310,9 +302,8 @@ fun LightCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = light.name,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnSurfaceWhite
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     IconButton(
@@ -322,7 +313,7 @@ fun LightCard(
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Edit name",
-                            tint = Color.Gray,
+                            tint = OnSurfaceGray,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -331,15 +322,14 @@ fun LightCard(
                     Box(
                         modifier = Modifier
                             .size(8.dp)
-                            .clip(CircleShape)
-                            .background(if (light.isOn) Color(0xFF4CAF50) else Color.Gray)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(if (light.isOn) SuccessGreen else OnSurfaceGray)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (light.isOn) "ON" else "OFF",
-                        color = if (light.isOn) Color(0xFF4CAF50) else Color.Gray,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        color = if (light.isOn) SuccessGreen else OnSurfaceGray,
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
             }
@@ -348,7 +338,7 @@ fun LightCard(
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Delete",
-                    tint = Color.Red.copy(alpha = 0.7f)
+                    tint = ErrorRed.copy(alpha = 0.7f)
                 )
             }
 
@@ -356,10 +346,11 @@ fun LightCard(
                 checked = light.isOn,
                 onCheckedChange = onToggle,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color(0xFF4CAF50),
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color.Gray
+                    checkedThumbColor = OnPrimaryDark,
+                    checkedTrackColor = PrimaryMint,
+                    uncheckedThumbColor = OnSurfaceGray,
+                    uncheckedTrackColor = SurfaceContainerDark,
+                    uncheckedBorderColor = OnSurfaceGray
                 )
             )
         }

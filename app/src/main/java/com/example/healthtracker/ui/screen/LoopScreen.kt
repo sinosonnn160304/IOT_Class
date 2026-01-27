@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -17,13 +16,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.healthtracker.ui.theme.*
 import kotlinx.coroutines.delay
 
 data class ColorSequence(
@@ -49,17 +47,17 @@ fun LoopScreen(
             ColorSequence(
                 id = 1,
                 name = "Sunset",
-                colors = mutableStateListOf(Color.Red, Color(0xFFFF9800), Color.Yellow)
+                colors = mutableStateListOf(Color.Red, AccentOrange, AccentYellow)
             ),
             ColorSequence(
                 id = 2,
                 name = "Ocean",
-                colors = mutableStateListOf(Color.Cyan, Color.Blue, Color(0xFF3F51B5))
+                colors = mutableStateListOf(AccentCyan, AccentBlue, Color(0xFF3F51B5))
             ),
             ColorSequence(
                 id = 3,
                 name = "Forest",
-                colors = mutableStateListOf(Color.Green, Color(0xFF4CAF50), Color(0xFF8BC34A))
+                colors = mutableStateListOf(Color.Green, SuccessGreen, Color(0xFF8BC34A))
             )
         )
     }
@@ -140,321 +138,300 @@ fun LoopScreen(
         )
     }
 
-    Scaffold { padding ->
-        Box(
+    Scaffold(
+        containerColor = Color.Transparent // Transparent to show global AppBackground
+    ) { padding ->
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF121212), Color(0xFF1E1E2E))
-                    )
-                )
+                .padding(24.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+
+            // Header
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
             ) {
-
-                // Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, null, tint = Color.White)
-                    }
-                    Text(
-                        "Color Loop",
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.Default.ArrowBack, null, tint = OnSurfaceWhite)
                 }
+                Text(
+                    "Color Loop",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
+                )
+            }
 
-                Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(24.dp))
 
-                // Sequences Section
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Sequences",
-                        color = Color.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (!isLooping && sequences.size > 1 && activeSequence != null) {
-                        IconButton(onClick = {
-                            sequences.removeIf { it.id == activeSequenceId }
-                            activeSequenceId = sequences.firstOrNull()?.id ?: 0
-                            currentColorIndex = 0
-                            selectedColorIndex = -1
-                        }) {
-                            Icon(Icons.Default.Delete, null, tint = Color.Red)
-                        }
+            // Sequences Section
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Sequences",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OnSurfaceWhite
+                )
+                if (!isLooping && sequences.size > 1 && activeSequence != null) {
+                    IconButton(onClick = {
+                        sequences.removeIf { it.id == activeSequenceId }
+                        activeSequenceId = sequences.firstOrNull()?.id ?: 0
+                        currentColorIndex = 0
+                        selectedColorIndex = -1
+                    }) {
+                        Icon(Icons.Default.Delete, null, tint = ErrorRed)
                     }
                 }
+            }
 
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(12.dp))
 
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    itemsIndexed(sequences) { _, seq ->
-                        Card(
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                itemsIndexed(sequences) { _, seq ->
+                    ElevatedCard(
+                        modifier = Modifier
+                            .width(160.dp)
+                            .height(120.dp)
+                            .clickable {
+                                if (!isLooping) {
+                                    activeSequenceId = seq.id
+                                    currentColorIndex = 0
+                                    selectedColorIndex = -1
+                                }
+                            },
+                        colors = CardDefaults.elevatedCardColors(
+                            containerColor =
+                                if (seq.id == activeSequenceId)
+                                    PrimaryMint
+                                else
+                                    SurfaceVariantDark
+                        ),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Column(
                             modifier = Modifier
-                                .fillParentMaxWidth()   // ⭐ FULL MÀN
-                                .clickable {
-                                    if (!isLooping) {
-                                        activeSequenceId = seq.id
-                                        currentColorIndex = 0
-                                        selectedColorIndex = -1
-                                    }
-                                },
-                            colors = CardDefaults.cardColors(
-                                containerColor =
-                                    if (seq.id == activeSequenceId)
-                                        Color(0xFF4CAF50)
-                                    else
-                                        Color(0xFF2C2C3C)
-                            ),
-                            shape = RoundedCornerShape(16.dp)
+                                .padding(16.dp)
+                                .fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .padding(20.dp)
-                                    .fillMaxWidth(), // Thêm dòng này
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center // Thêm dòng này để căn giữa dọc
+                            Text(
+                                seq.name,
+                                color = if (seq.id == activeSequenceId) OnPrimaryDark else OnSurfaceWhite,
+                                style = MaterialTheme.typography.titleMedium,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    seq.name,
-                                    color = Color.White,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center // Căn giữa text
-                                )
-
-                                Spacer(Modifier.height(12.dp))
-
-                                Row(
-                                    horizontalArrangement = Arrangement.Center, // Căn giữa hàng các màu
-                                    verticalAlignment = Alignment.CenterVertically,
-
-                                ) {
-                                    seq.colors.take(6).forEach { color ->
-                                        Box(
-                                            modifier = Modifier
-                                                .size(24.dp)
-                                                .clip(CircleShape)
-                                                .background(color)
-                                                .border(
-                                                    1.dp,
-                                                    Color.White.copy(0.3f),
-                                                    CircleShape
-                                                )
-                                        )
-                                    }
-
-                                    if (seq.colors.size > 6) {
-                                        Text(
-                                            "+${seq.colors.size - 6}",
-                                            color = Color.White.copy(0.7f),
-                                            fontSize = 12.sp
-                                        )
-                                    }
+                                seq.colors.take(4).forEach { color ->
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(CircleShape)
+                                            .background(color)
+                                            .border(
+                                                1.dp,
+                                                OnSurfaceWhite.copy(0.3f),
+                                                CircleShape
+                                            )
+                                    )
+                                    Spacer(Modifier.width(4.dp))
                                 }
                             }
                         }
                     }
-
-                    // ADD SEQUENCE CARD
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .fillParentMaxWidth()
-                                .clickable { if (!isLooping) showSequenceDialog = true },
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color(0xFF2C2C3C)
-                            ),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(vertical = 48.dp)
-                                    .fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(32.dp))
-                            }
-                        }
-                    }
                 }
 
-
-                Spacer(Modifier.height(32.dp))
-
-                // Colors in Active Sequence
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Colors (${activeSequence?.name ?: ""})",
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    itemsIndexed(currentColors) { index, color ->
+                // ADD SEQUENCE CARD
+                item {
+                    ElevatedCard(
+                        modifier = Modifier
+                            .width(100.dp)
+                            .height(120.dp)
+                            .clickable { if (!isLooping) showSequenceDialog = true },
+                        colors = CardDefaults.elevatedCardColors(
+                            containerColor = SurfaceVariantDark.copy(alpha = 0.5f)
+                        ),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
                         Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(color)
-                                .border(
-                                    3.dp,
-                                    if (index == selectedColorIndex) Color.White else Color.White.copy(0.3f),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    if (!isLooping) {
-                                        selectedColorIndex = if (selectedColorIndex == index) -1 else index
-                                    }
-                                }
-                        )
-                    }
-
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF2C2C3C))
-                                .clickable {
-                                    if (!isLooping) {
-                                        selectedColorIndex = -1
-                                        isAddingNewColor = true
-                                        showColorPicker = true
-                                    }
-                                },
+                            modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Add, null, tint = Color.White)
+                            Icon(Icons.Default.Add, null, tint = OnSurfaceGray, modifier = Modifier.size(32.dp))
                         }
                     }
                 }
-
-                Spacer(Modifier.height(16.dp))
-
-                if (selectedColorIndex in currentColors.indices) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        // DELETE
-                        if (currentColors.size > 1) {
-                            TextButton(
-                                onClick = {
-                                    currentColors.removeAt(selectedColorIndex)
-                                    selectedColorIndex = -1
-                                    currentColorIndex = 0
-                                },
-                                colors = ButtonDefaults.textButtonColors(
-                                    contentColor = Color.Red
-                                )
-                            ) {
-                                Icon(Icons.Default.Delete, null)
-                                Spacer(Modifier.width(6.dp))
-                                Text("Delete")
-                            }
-                        }
-
-                        // EDIT
-                        TextButton(
-                            onClick = {
-                                isAddingNewColor = false
-                                showColorPicker = true
-                            },
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = Color(0xFF4CAF50)
-                            )
-                        ) {
-                            Icon(Icons.Default.Edit, null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Edit")
-                        }
-                    }
-                }
+            }
 
 
+            Spacer(Modifier.height(32.dp))
 
-                Spacer(Modifier.height(24.dp))
-
-                // Speed Control
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Interval", color = Color.Gray)
-                    Text("${loopSpeed.toInt()}s", color = Color.White)
-                }
-
-                Slider(
-                    value = loopSpeed,
-                    onValueChange = { loopSpeed = it },
-                    valueRange = 1f..10f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = Color(0xFF4CAF50),
-                        activeTrackColor = Color(0xFF4CAF50)
-                    )
+            // Colors in Active Sequence
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Colors (${activeSequence?.name ?: ""})",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = OnSurfaceWhite
                 )
+            }
 
-                Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(12.dp))
 
-                // Start/Stop Button
-                Button(
-                    onClick = {
-                        selectedColorIndex = -1
-                        isLooping = !isLooping
-                    },
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                itemsIndexed(currentColors) { index, color ->
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(color)
+                            .border(
+                                3.dp,
+                                if (index == selectedColorIndex) OnSurfaceWhite else Color.Transparent,
+                                MaterialTheme.shapes.small
+                            )
+                            .clickable {
+                                if (!isLooping) {
+                                    selectedColorIndex = if (selectedColorIndex == index) -1 else index
+                                }
+                            }
+                    )
+                }
+
+                item {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .background(SurfaceVariantDark)
+                            .clickable {
+                                if (!isLooping) {
+                                    selectedColorIndex = -1
+                                    isAddingNewColor = true
+                                    showColorPicker = true
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Add, null, tint = OnSurfaceWhite)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            if (selectedColorIndex in currentColors.indices) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isLooping) Color.Red else Color(0xFF4CAF50)
-                    ),
-                    enabled = currentColors.isNotEmpty()
+                        .padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        if (isLooping) Icons.Default.Stop else Icons.Default.PlayArrow,
-                        null
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        if (isLooping) "Stop Loop" else "Start Loop",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+
+                    // DELETE
+                    if (currentColors.size > 1) {
+                        TextButton(
+                            onClick = {
+                                currentColors.removeAt(selectedColorIndex)
+                                selectedColorIndex = -1
+                                currentColorIndex = 0
+                            },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = ErrorRed
+                            )
+                        ) {
+                            Icon(Icons.Default.Delete, null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Delete")
+                        }
+                    }
+
+                    // EDIT
+                    TextButton(
+                        onClick = {
+                            isAddingNewColor = false
+                            showColorPicker = true
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = PrimaryMint
+                        )
+                    ) {
+                        Icon(Icons.Default.Edit, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Edit")
+                    }
                 }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            // Speed Control
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Interval", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceGray)
+                Text("${loopSpeed.toInt()}s", style = MaterialTheme.typography.bodyMedium, color = OnSurfaceWhite)
+            }
+
+            Slider(
+                value = loopSpeed,
+                onValueChange = { loopSpeed = it },
+                valueRange = 1f..10f,
+                colors = SliderDefaults.colors(
+                    thumbColor = PrimaryMint,
+                    activeTrackColor = PrimaryMint,
+                    inactiveTrackColor = SurfaceVariantDark
+                )
+            )
+
+            Spacer(Modifier.height(32.dp))
+
+            // Start/Stop Button
+            Button(
+                onClick = {
+                    selectedColorIndex = -1
+                    isLooping = !isLooping
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                shape = MaterialTheme.shapes.large,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isLooping) ErrorRed else PrimaryMint,
+                    contentColor = if (isLooping) OnSurfaceWhite else OnPrimaryDark
+                ),
+                enabled = currentColors.isNotEmpty()
+            ) {
+                Icon(
+                    if (isLooping) Icons.Default.Stop else Icons.Default.PlayArrow,
+                    null
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    if (isLooping) "Stop Loop" else "Start Loop",
+                    style = MaterialTheme.typography.titleLarge
+                )
             }
         }
     }
@@ -471,8 +448,8 @@ fun AddSequenceDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E2E))
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = SurfaceContainerDark)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -480,9 +457,8 @@ fun AddSequenceDialog(
             ) {
                 Text(
                     "New Sequence",
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -499,19 +475,19 @@ fun AddSequenceDialog(
                     },
                     label = { Text("Sequence Name") },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF4CAF50),
-                        unfocusedBorderColor = Color.Gray,
-                        focusedLabelColor = Color(0xFF4CAF50),
-                        unfocusedLabelColor = Color.Gray
+                        focusedTextColor = OnSurfaceWhite,
+                        unfocusedTextColor = OnSurfaceWhite,
+                        focusedBorderColor = PrimaryMint,
+                        unfocusedBorderColor = OnSurfaceGray,
+                        focusedLabelColor = PrimaryMint,
+                        unfocusedLabelColor = OnSurfaceGray
                     ),
                     isError = errorMessage.isNotEmpty()
                 )
 
                 if (errorMessage.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(errorMessage, color = Color.Red, fontSize = 12.sp)
+                    Text(errorMessage, color = ErrorRed, style = MaterialTheme.typography.labelSmall)
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -524,7 +500,7 @@ fun AddSequenceDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
+                            contentColor = OnSurfaceWhite
                         )
                     ) {
                         Text("Cancel")
@@ -533,7 +509,8 @@ fun AddSequenceDialog(
                         onClick = { if (errorMessage.isEmpty() && name.isNotBlank()) onConfirm(name) },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50)
+                            containerColor = PrimaryMint,
+                            contentColor = OnPrimaryDark
                         ),
                         enabled = errorMessage.isEmpty() && name.isNotBlank()
                     ) {
@@ -555,32 +532,31 @@ fun ColorPaletteDialog(
         Color.White,
         Color.Black,
         Color.Red,
-        Color(0xFFFF9800), // Orange
-        Color.Yellow,
+        AccentOrange,
+        AccentYellow,
         Color.Green,
-        Color(0xFF4CAF50), // Light Green
+        SuccessGreen,
         Color(0xFF8BC34A), // Lime
         Color.Cyan,
         Color.Blue,
         Color(0xFF3F51B5), // Indigo
         Color.Magenta,
         Color(0xFFE91E63), // Rose
-        Color(0xFF9C27B0), // Purple
+        AccentPurple,
         Color(0xFFFF5722), // Deep Orange
         Color(0xFF795548), // Brown
-        Color(0xFF2196F3), // Light Blue
+        AccentBlue,
         Color(0xFF03A9F4), // Azure
-        Color(0xFF00BCD4), // Aqua
+        AccentCyan,
         Color(0xFF0097A7)  // Marine
-
     )
 
     var selected by remember { mutableStateOf(initialColor) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E2E))
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(containerColor = SurfaceContainerDark)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -589,9 +565,8 @@ fun ColorPaletteDialog(
 
                 Text(
                     "Choose Color",
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -601,7 +576,7 @@ fun ColorPaletteDialog(
                         .size(100.dp)
                         .clip(CircleShape)
                         .background(selected)
-                        .border(3.dp, Color.White.copy(0.5f), CircleShape)
+                        .border(3.dp, OnSurfaceWhite.copy(0.5f), CircleShape)
                 )
 
                 Spacer(Modifier.height(24.dp))
@@ -617,12 +592,12 @@ fun ColorPaletteDialog(
                         Box(
                             modifier = Modifier
                                 .size(60.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.small)
                                 .background(color)
                                 .border(
                                     if (color == selected) 4.dp else 2.dp,
-                                    if (color == selected) Color.White else Color.White.copy(0.3f),
-                                    RoundedCornerShape(12.dp)
+                                    if (color == selected) OnSurfaceWhite else OnSurfaceWhite.copy(0.3f),
+                                    MaterialTheme.shapes.small
                                 )
                                 .clickable { selected = color },
                             contentAlignment = Alignment.Center
@@ -631,7 +606,7 @@ fun ColorPaletteDialog(
                                 Icon(
                                     Icons.Default.Check,
                                     null,
-                                    tint = if (color == Color.White || color == Color.Yellow)
+                                    tint = if (color == Color.White || color == AccentYellow)
                                         Color.Black else Color.White,
                                     modifier = Modifier.size(32.dp)
                                 )
@@ -650,7 +625,7 @@ fun ColorPaletteDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
+                            contentColor = OnSurfaceWhite
                         )
                     ) {
                         Text("Cancel")
@@ -659,7 +634,8 @@ fun ColorPaletteDialog(
                         onClick = { onConfirm(selected) },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50)
+                            containerColor = PrimaryMint,
+                            contentColor = OnPrimaryDark
                         )
                     ) {
                         Text("Confirm")

@@ -5,37 +5,35 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import kotlinx.coroutines.launch
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.PI
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.healthtracker.ui.component.SmartLightBottomBar
+import com.example.healthtracker.ui.theme.*
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
-// Extension functions để chuyển đổi giữa LedColor và Color
+// Extension functions to convert between LedColor and Color
 fun com.example.healthtracker.model.LedColor.toColor(): Color {
     return Color(r / 255f, g / 255f, b / 255f)
 }
@@ -65,17 +63,16 @@ fun LedControlScreen(
     var brightness by remember { mutableFloatStateOf(light.brightness) }
     var selectedColor by remember { mutableStateOf(light.color.toColor()) }
     var isMusicSyncMode by remember { mutableStateOf(false) }
-    var isDarkMode by remember { mutableStateOf(true) }
-
-    // COM connection states - LẤY TỪ DATABASE
+    
+    // COM connection states
     var showComDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
     var isComConnected by remember { mutableStateOf(false) }
-    var selectedComPort by remember { mutableStateOf(light.comPort) } // Lấy từ light
+    var selectedComPort by remember { mutableStateOf(light.comPort) }
     var deviceName by remember { mutableStateOf(light.name) }
     var comStatus by remember { mutableStateOf("Disconnected") }
 
-    // Update light state in ViewModel when changed - BAO GỒM COM PORT
+    // Update light state in ViewModel when changed
     LaunchedEffect(isPowerOn, brightness, selectedColor, selectedComPort, deviceName) {
         viewModel.updateLight(
             light.copy(
@@ -88,7 +85,7 @@ fun LedControlScreen(
         )
     }
 
-    // Khi light thay đổi từ database, cập nhật local state
+    // When light changes from database, update local state
     LaunchedEffect(light) {
         selectedComPort = light.comPort
         isPowerOn = light.isOn
@@ -108,7 +105,7 @@ fun LedControlScreen(
                 selectedComPort = newComPort
                 showEditDialog = false
             },
-            isDarkMode = isDarkMode
+            isDarkMode = true
         )
     }
 
@@ -151,14 +148,12 @@ fun LedControlScreen(
             selectedPort = selectedComPort,
             isConnected = isComConnected,
             onPortSelected = {
-                selectedComPort = it // Cập nhật selectedComPort
-                // KHÔNG gọi updateLight ở đây vì sẽ được gọi trong LaunchedEffect
+                selectedComPort = it
             },
             onConnect = {
                 isComConnected = true
                 comStatus = "Connected to $selectedComPort"
                 showComDialog = false
-                // Khi connect, cập nhật database
                 viewModel.updateLight(
                     light.copy(
                         isOn = isPowerOn,
@@ -174,90 +169,51 @@ fun LedControlScreen(
                 showComDialog = false
             },
             onDismiss = { showComDialog = false },
-            isDarkMode = isDarkMode
+            isDarkMode = true
         )
     }
-
-    // ... phần còn lại của code không đổi ...
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            Surface(
-                color = Color(0xFF1E1E2E),
-                modifier = Modifier
-                    .width(300.dp)
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+            ModalDrawerSheet(
+                drawerContainerColor = SurfaceContainerDark,
+                drawerContentColor = OnSurfaceWhite
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        "Menu",
-                        modifier = Modifier.padding(16.dp),
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    NavigationDrawerItem(
-                        label = { Text("Profile User", color = Color.White) },
-                        selected = false,
-                        onClick = { /* Handle Profile */ },
-                        icon = {
-                            Icon(
-                                Icons.Default.Person,
-                                contentDescription = null,
-                                tint = Color.Cyan
-                            )
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
-                    )
-                    NavigationDrawerItem(
-                        label = { Text("Settings", color = Color.White) },
-                        selected = false,
-                        onClick = { /* Handle Settings */ },
-                        icon = {
-                            Icon(
-                                Icons.Default.Settings,
-                                contentDescription = null,
-                                tint = Color.Cyan
-                            )
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
-                    )
-                    NavigationDrawerItem(
-                        label = { Text(if (isDarkMode) "Light Mode" else "Dark Mode", color = Color.White) },
-                        selected = false,
-                        onClick = { isDarkMode = !isDarkMode },
-                        icon = {
-                            Icon(
-                                if (isDarkMode) Icons.Default.Brightness7 else Icons.Default.Brightness4,
-                                contentDescription = null,
-                                tint = Color.Cyan
-                            )
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    NavigationDrawerItem(
-                        label = { Text("Logout", color = Color.Red) },
-                        selected = false,
-                        onClick = onLogout,
-                        icon = {
-                            Icon(
-                                Icons.Default.PowerSettingsNew,
-                                contentDescription = null,
-                                tint = Color.Red
-                            )
-                        },
-                        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    "Menu",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                NavigationDrawerItem(
+                    label = { Text("Profile User") },
+                    selected = false,
+                    onClick = { /* Handle Profile */ },
+                    icon = { Icon(Icons.Default.Person, null, tint = AccentCyan) },
+                    colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
+                )
+                NavigationDrawerItem(
+                    label = { Text("Settings") },
+                    selected = false,
+                    onClick = { /* Handle Settings */ },
+                    icon = { Icon(Icons.Default.Settings, null, tint = AccentCyan) },
+                    colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                NavigationDrawerItem(
+                    label = { Text("Logout", color = ErrorRed) },
+                    selected = false,
+                    onClick = onLogout,
+                    icon = { Icon(Icons.Default.PowerSettingsNew, null, tint = ErrorRed) },
+                    colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
+                )
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     ) {
         Scaffold(
+            containerColor = Color.Transparent, // Transparent to show global AppBackground
             bottomBar = {
                 SmartLightBottomBar(
                     currentRoute = "home",
@@ -268,284 +224,271 @@ fun LedControlScreen(
                 )
             }
         ) { paddingValues ->
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = if (isDarkMode) listOf(
-                                Color(0xFF121212),
-                                Color(0xFF1E1E2E)
-                            ) else listOf(Color(0xFFF5F5F5), Color(0xFFE0E0E0))
-                        )
-                    )
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                // Header
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Header
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = {
-                            scope.launch { drawerState.open() }
-                        }) {
+                    IconButton(onClick = {
+                        scope.launch { drawerState.open() }
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Menu",
+                            tint = OnSurfaceWhite
+                        )
+                    }
+                    Text(
+                        text = "LED Control",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = OnSurfaceWhite
+                    )
+                    Row {
+                        IconButton(onClick = { showEditDialog = true }) {
                             Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu",
-                                tint = if (isDarkMode) Color.White else Color.Black
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit",
+                                tint = OnSurfaceWhite
                             )
                         }
-                        Text(
-                            text = "LED Control",
-                            color = if (isDarkMode) Color.White else Color.Black,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row {
-                            IconButton(onClick = { showEditDialog = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = "Edit",
-                                    tint = if (isDarkMode) Color.White else Color.Black
-                                )
-                            }
-                            IconButton(onClick = { isPowerOn = !isPowerOn }) {
-                                Icon(
-                                    imageVector = Icons.Default.PowerSettingsNew,
-                                    contentDescription = "Power",
-                                    tint = if (isPowerOn) selectedColor else Color.Gray
-                                )
-                            }
-                            IconButton(onClick = onNavigateBack) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Close",
-                                    tint = if (isDarkMode) Color.Gray else Color.DarkGray
-                                )
-                            }
+                        IconButton(onClick = { isPowerOn = !isPowerOn }) {
+                            Icon(
+                                imageVector = Icons.Default.PowerSettingsNew,
+                                contentDescription = "Power",
+                                tint = if (isPowerOn) PrimaryMint else OnSurfaceGray
+                            )
+                        }
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Close",
+                                tint = OnSurfaceGray
+                            )
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                    // COM Connection Status Card
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isDarkMode) Color(0xFF252535) else Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkMode) 0.dp else 4.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showComDialog = true }
+                // COM Connection Status Card
+                ElevatedCard(
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = SurfaceVariantDark
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showComDialog = true }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(if (isComConnected) SuccessGreen else OnSurfaceGray),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isComConnected) Color(0xFF4CAF50) else Color.DarkGray),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Usb,
-                                    contentDescription = "COM",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "Connect COM",
-                                    color = if (isDarkMode) Color.White else Color.Black,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
-                                Text(
-                                    comStatus,
-                                    color = if (isComConnected) Color(0xFF4CAF50) else Color.Gray,
-                                    fontSize = 11.sp
-                                )
-                            }
                             Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = "Open",
-                                tint = Color.Gray,
+                                imageVector = Icons.Default.Usb,
+                                contentDescription = "COM",
+                                tint = OnPrimaryDark,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Connect COM",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = OnSurfaceWhite
+                            )
+                            Text(
+                                comStatus,
+                                color = if (isComConnected) SuccessGreen else OnSurfaceGray,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.ChevronRight,
+                            contentDescription = "Open",
+                            tint = OnSurfaceGray,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                    Text(
-                        "LAMP INTENSITY",
-                        color = Color.Gray,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 1.sp
+                Text(
+                    "LAMP INTENSITY",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = OnSurfaceGray,
+                    letterSpacing = 1.sp
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Circular Brightness Slider
+                CircularBrightnessSlider(
+                    value = brightness,
+                    onValueChange = { brightness = it },
+                    color = selectedColor,
+                    modifier = Modifier.size(280.dp)
+                )
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                // Color Picker
+                Text(
+                    "COLOR TEMPERATURE",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = OnSurfaceGray,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    val colors = listOf(
+                        Color.Red,
+                        Color.Green,
+                        Color.Blue,
+                        Color.Cyan,
+                        Color.Magenta,
+                        Color.Yellow
                     )
+                    colors.forEach { color ->
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .clickable { selectedColor = color }
+                                .then(
+                                    if (selectedColor == color) Modifier.border(
+                                        2.dp,
+                                        OnSurfaceWhite,
+                                        CircleShape
+                                    ) else Modifier
+                                )
+                        )
+                    }
+                }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                    // Circular Brightness Slider
-                    CircularBrightnessSlider(
-                        value = brightness,
-                        onValueChange = { brightness = it },
-                        color = selectedColor,
-                        isDarkMode = isDarkMode,
-                        modifier = Modifier.size(280.dp)
-                    )
+                // Music Sync Mode
+                ElevatedCard(
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = SurfaceVariantDark
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { isMusicSyncMode = !isMusicSyncMode }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(if (isMusicSyncMode) selectedColor else OnSurfaceGray),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MusicNote,
+                                contentDescription = "Music",
+                                tint = OnPrimaryDark,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Music Sync",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = OnSurfaceWhite
+                            )
+                            Text(
+                                "Sync lights with rhythm",
+                                color = OnSurfaceGray,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                        Switch(
+                            checked = isMusicSyncMode,
+                            onCheckedChange = { isMusicSyncMode = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = OnPrimaryDark,
+                                checkedTrackColor = PrimaryMint,
+                                uncheckedThumbColor = OnSurfaceGray,
+                                uncheckedTrackColor = SurfaceContainerDark
+                            ),
+                            modifier = Modifier.scale(0.8f)
+                        )
+                    }
+                }
 
-                    Spacer(modifier = Modifier.height(40.dp))
-
-                    // Color Picker
-                    Text(
-                        "COLOR TEMPERATURE",
-                        color = Color.Gray,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    )
+                // Visualizer
+                if (isMusicSyncMode) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        val colors = listOf(
-                            Color.Red,
-                            Color.Green,
-                            Color.Blue,
-                            Color.Cyan,
-                            Color.Magenta,
-                            Color.Yellow
-                        )
-                        colors.forEach { color ->
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .clickable { selectedColor = color }
-                                    .then(
-                                        if (selectedColor == color) Modifier.border(
-                                            2.dp,
-                                            if (isDarkMode) Color.White else Color.Black,
-                                            CircleShape
-                                        ) else Modifier
-                                    )
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // Music Sync Mode
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isDarkMode) Color(0xFF252535) else Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkMode) 0.dp else 4.dp),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { isMusicSyncMode = !isMusicSyncMode }
+                            .height(40.dp)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isMusicSyncMode) selectedColor else Color.DarkGray),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MusicNote,
-                                    contentDescription = "Music",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "Music Sync",
-                                    color = if (isDarkMode) Color.White else Color.Black,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
-                                Text("Sync lights with rhythm", color = Color.Gray, fontSize = 11.sp)
-                            }
-                            Switch(
-                                checked = isMusicSyncMode,
-                                onCheckedChange = { isMusicSyncMode = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = selectedColor
-                                ),
-                                modifier = Modifier.scale(0.8f)
-                            )
-                        }
-                    }
-
-                    // Visualizer
-                    if (isMusicSyncMode) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Row(
-                            modifier = Modifier
-                                .height(40.dp)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.Bottom
-                        ) {
-                            Box(
-                                Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight(bar1Height)
-                                    .background(selectedColor, RoundedCornerShape(3.dp))
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Box(
-                                Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight(bar2Height)
-                                    .background(selectedColor.copy(alpha = 0.8f), RoundedCornerShape(3.dp))
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Box(
-                                Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight(bar3Height)
-                                    .background(selectedColor.copy(alpha = 0.6f), RoundedCornerShape(3.dp))
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Box(
-                                Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight(bar2Height)
-                                    .background(selectedColor.copy(alpha = 0.8f), RoundedCornerShape(3.dp))
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Box(
-                                Modifier
-                                    .width(6.dp)
-                                    .fillMaxHeight(bar1Height)
-                                    .background(selectedColor, RoundedCornerShape(3.dp))
-                            )
-                        }
+                        Box(
+                            Modifier
+                                .width(6.dp)
+                                .fillMaxHeight(bar1Height)
+                                .background(selectedColor, CircleShape)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            Modifier
+                                .width(6.dp)
+                                .fillMaxHeight(bar2Height)
+                                .background(selectedColor.copy(alpha = 0.8f), CircleShape)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            Modifier
+                                .width(6.dp)
+                                .fillMaxHeight(bar3Height)
+                                .background(selectedColor.copy(alpha = 0.6f), CircleShape)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            Modifier
+                                .width(6.dp)
+                                .fillMaxHeight(bar2Height)
+                                .background(selectedColor.copy(alpha = 0.8f), CircleShape)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            Modifier
+                                .width(6.dp)
+                                .fillMaxHeight(bar1Height)
+                                .background(selectedColor, CircleShape)
+                        )
                     }
                 }
             }
@@ -569,9 +512,9 @@ fun ComConnectionDialog(
                 .fillMaxWidth()
                 .padding(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (isDarkMode) Color(0xFF1E1E2E) else Color.White
+                containerColor = SurfaceContainerDark
             ),
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.medium,
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
@@ -585,15 +528,14 @@ fun ComConnectionDialog(
                 ) {
                     Text(
                         "COM Connection",
-                        color = if (isDarkMode) Color.White else Color.Black,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = OnSurfaceWhite
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = Color.Gray
+                            tint = OnSurfaceGray
                         )
                     }
                 }
@@ -606,15 +548,15 @@ fun ComConnectionDialog(
                         .size(80.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isConnected) Color(0xFF4CAF50).copy(alpha = 0.2f)
-                            else Color.Gray.copy(alpha = 0.2f)
+                            if (isConnected) SuccessGreen.copy(alpha = 0.2f)
+                            else OnSurfaceGray.copy(alpha = 0.2f)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Usb,
                         contentDescription = null,
-                        tint = if (isConnected) Color(0xFF4CAF50) else Color.Gray,
+                        tint = if (isConnected) SuccessGreen else OnSurfaceGray,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -623,9 +565,8 @@ fun ComConnectionDialog(
 
                 Text(
                     if (isConnected) "Connected" else "Disconnected",
-                    color = if (isConnected) Color(0xFF4CAF50) else Color.Gray,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
+                    color = if (isConnected) SuccessGreen else OnSurfaceGray,
+                    style = MaterialTheme.typography.titleMedium
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -633,9 +574,8 @@ fun ComConnectionDialog(
                 // COM Port Selection
                 Text(
                     "Select COM Port",
-                    color = if (isDarkMode) Color.White else Color.Black,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = OnSurfaceWhite,
                     modifier = Modifier.align(Alignment.Start)
                 )
 
@@ -654,21 +594,20 @@ fun ComConnectionDialog(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .background(
-                                            if (selectedPort == port) Color(0xFF6200EE)
-                                            else if (isDarkMode) Color(0xFF2D2D3D) else Color(0xFFE0E0E0)
+                                            if (selectedPort == port) PrimaryMint
+                                            else SurfaceVariantDark
                                         )
                                         .clickable {
-                                            onPortSelected(port) // Chỉ cập nhật state
+                                            onPortSelected(port)
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         port,
-                                        color = if (selectedPort == port) Color.White
-                                        else if (isDarkMode) Color.LightGray else Color.DarkGray,
-                                        fontSize = 13.sp,
+                                        color = if (selectedPort == port) OnPrimaryDark else OnSurfaceGray,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (selectedPort == port) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
@@ -689,12 +628,12 @@ fun ComConnectionDialog(
                         Button(
                             onClick = onDisconnect,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFE53935)
+                                containerColor = ErrorRed
                             ),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(50.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
                             Icon(
                                 Icons.Default.Close,
@@ -702,18 +641,19 @@ fun ComConnectionDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Disconnect", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("Disconnect", style = MaterialTheme.typography.labelLarge)
                         }
                     } else {
                         Button(
                             onClick = onConnect,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF6200EE)
+                                containerColor = PrimaryMint,
+                                contentColor = OnPrimaryDark
                             ),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(50.dp),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = MaterialTheme.shapes.small
                         ) {
                             Icon(
                                 Icons.Default.Usb,
@@ -721,7 +661,7 @@ fun ComConnectionDialog(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Connect", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("Connect", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
@@ -735,7 +675,6 @@ fun CircularBrightnessSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     color: Color,
-    isDarkMode: Boolean,
     modifier: Modifier = Modifier
 ) {
     var center by remember { mutableStateOf(Offset.Zero) }
@@ -769,7 +708,7 @@ fun CircularBrightnessSlider(
 
             // Background track
             drawArc(
-                color = if (isDarkMode) Color.DarkGray.copy(alpha = 0.3f) else Color.LightGray.copy(alpha = 0.3f),
+                color = SurfaceVariantDark,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -791,7 +730,7 @@ fun CircularBrightnessSlider(
             val thumbY = center.y + radius * sin(thumbAngle).toFloat()
 
             drawCircle(
-                color = Color.White,
+                color = OnSurfaceWhite,
                 radius = 10.dp.toPx(),
                 center = Offset(thumbX, thumbY)
             )
@@ -801,63 +740,18 @@ fun CircularBrightnessSlider(
                 center = Offset(thumbX, thumbY)
             )
         }
-
-        // Inner Content
+        
+        // Center Text
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "${(value * 100).toInt()}%",
-                color = if (isDarkMode) Color.White else Color.Black,
-                fontSize = 64.sp,
-                fontWeight = FontWeight.Light
+                style = MaterialTheme.typography.displayMedium,
+                color = OnSurfaceWhite
             )
             Text(
-                text = "POWER CONSUMPTION",
-                color = Color.Gray,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "${(value * 12).toInt()}W/Hr",
-                color = color,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-@Composable
-fun FeatureButton(
-    modifier: Modifier = Modifier,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    color: Color,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = modifier
-            .height(90.dp)
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF252535)),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = color,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = label,
-                color = Color.White,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
+                text = "Brightness",
+                style = MaterialTheme.typography.labelMedium,
+                color = OnSurfaceGray
             )
         }
     }
@@ -872,18 +766,15 @@ fun EditDeviceDialog(
     isDarkMode: Boolean
 ) {
     var name by remember { mutableStateOf(currentName) }
-    var selectedPort by remember { mutableStateOf(currentComPort) }
-    val comPorts = listOf("COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8")
+    var comPort by remember { mutableStateOf(currentComPort) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (isDarkMode) Color(0xFF1E1E2E) else Color.White
-            ),
-            shape = RoundedCornerShape(20.dp)
+            colors = CardDefaults.cardColors(containerColor = SurfaceContainerDark),
+            shape = MaterialTheme.shapes.large
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -891,9 +782,8 @@ fun EditDeviceDialog(
             ) {
                 Text(
                     "Edit Device",
-                    color = if (isDarkMode) Color.White else Color.Black,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = OnSurfaceWhite
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -904,76 +794,63 @@ fun EditDeviceDialog(
                     label = { Text("Device Name") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = if (isDarkMode) Color.White else Color.Black,
-                        unfocusedTextColor = if (isDarkMode) Color.White else Color.Black,
-                        focusedBorderColor = Color(0xFF6200EE),
-                        unfocusedBorderColor = Color.Gray
-                    )
+                        focusedTextColor = OnSurfaceWhite,
+                        unfocusedTextColor = OnSurfaceWhite,
+                        focusedBorderColor = PrimaryMint,
+                        unfocusedBorderColor = OnSurfaceGray,
+                        focusedLabelColor = PrimaryMint,
+                        unfocusedLabelColor = OnSurfaceGray,
+                        cursorColor = PrimaryMint
+                    ),
+                    singleLine = true
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    "Select COM Port",
-                    color = if (isDarkMode) Color.White else Color.Black,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.align(Alignment.Start)
+                OutlinedTextField(
+                    value = comPort,
+                    onValueChange = { comPort = it },
+                    label = { Text("COM Port") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = OnSurfaceWhite,
+                        unfocusedTextColor = OnSurfaceWhite,
+                        focusedBorderColor = PrimaryMint,
+                        unfocusedBorderColor = OnSurfaceGray,
+                        focusedLabelColor = PrimaryMint,
+                        unfocusedLabelColor = OnSurfaceGray,
+                        cursorColor = PrimaryMint
+                    ),
+                    singleLine = true
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    comPorts.chunked(4).forEach { rowPorts ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            rowPorts.forEach { port ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(40.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(
-                                            if (selectedPort == port) Color(0xFF6200EE)
-                                            else if (isDarkMode) Color(0xFF2D2D3D) else Color(0xFFE0E0E0)
-                                        )
-                                        .clickable { selectedPort = port },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        port,
-                                        color = if (selectedPort == port) Color.White
-                                        else if (isDarkMode) Color.LightGray else Color.DarkGray,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = OnSurfaceWhite
+                        ),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = true)
                     ) {
-                        Text("Cancel", color = Color.Gray)
+                        Text("Cancel")
                     }
                     Button(
-                        onClick = { onSave(name, selectedPort) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6200EE)),
+                        onClick = { if (name.isNotBlank()) onSave(name, comPort) },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PrimaryMint,
+                            contentColor = OnPrimaryDark
+                        ),
+                        shape = MaterialTheme.shapes.small,
+                        enabled = name.isNotBlank()
                     ) {
-                        Text("Save", color = Color.White)
+                        Text("Save", fontWeight = FontWeight.Bold)
                     }
                 }
             }

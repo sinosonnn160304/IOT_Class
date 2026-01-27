@@ -33,18 +33,18 @@ class MainActivity : ComponentActivity() {
                 val networkMonitor = remember { NetworkMonitor(this) }
                 val isConnected by networkMonitor.isConnected.collectAsState()
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    AppNavHost(
-                        navController = navController,
-                        loginViewModel = loginViewModel
-                    )
+                com.example.healthtracker.ui.component.AppBackground {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AppNavHost(
+                            navController = navController,
+                            loginViewModel = loginViewModel
+                        )
 
-//                    if (!isConnected) {
-//                        // Overlay No Internet
-//                        NoInternetScreen(
-//                            onRetry = { }
-//                        )
-//                    }
+    //                    if (!isConnected) {
+    //                        // Overlay No Internet
+    //                        // NoInternetScreen(onRetry = { })
+    //                    }
+                    }
                 }
             }
         }

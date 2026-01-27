@@ -2,18 +2,12 @@ package com.example.healthtracker.ui.screen
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -30,28 +24,23 @@ fun LaunchScreen(
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val currentUser = FirebaseAuth.getInstance().currentUser
 
-    // Delay rồi điều hướng
+    // Delay then navigate
     LaunchedEffect(Unit) {
         delay(2000)
 
         if (currentUser != null) {
-            // Đã đăng nhập từ trước → vào thẳng Main/UserProfile
+            // Already logged in -> go to Main
             onNavigateToMain()
         } else {
-            // Chưa đăng nhập → vào SplashScreen
+            // Not logged in -> go to Splash
             onNavigateToSplash()
         }
     }
 
     // Logo
+    // Background is handled globally by AppBackground in MainActivity
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF121212), Color(0xFF1E1E2E))
-                )
-            ),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Image(

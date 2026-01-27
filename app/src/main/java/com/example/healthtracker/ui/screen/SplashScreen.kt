@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
+import com.example.healthtracker.ui.theme.*
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
@@ -34,14 +34,9 @@ fun SplashScreen(
         ), label = "scale"
     )
 
+    // Background is handled globally by AppBackground in MainActivity
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF121212), Color(0xFF1E1E2E))
-                )
-            ),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -56,16 +51,15 @@ fun SplashScreen(
                     .clip(CircleShape)
                     .background(
                         brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFF4CAF50), Color(0xFF2E7D32))
+                            colors = listOf(PrimaryMint, PrimaryMintDark)
                         )
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "LED",
-                    color = Color.White,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold
+                    color = OnPrimaryDark,
+                    style = MaterialTheme.typography.headlineLarge
                 )
             }
 
@@ -73,15 +67,14 @@ fun SplashScreen(
 
             Text(
                 text = "Smart LED Control",
-                fontSize = 28.sp,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.headlineMedium,
+                color = OnSurfaceWhite
             )
             
             Text(
                 text = "Illumination at your fingertips",
-                fontSize = 16.sp,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = OnSurfaceGray
             )
 
             Spacer(modifier = Modifier.height(64.dp))
@@ -91,10 +84,13 @@ fun SplashScreen(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
-                shape = CircleShape
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PrimaryMint,
+                    contentColor = OnPrimaryDark
+                ),
+                shape = MaterialTheme.shapes.extraLarge
             ) {
-                Text("Get Started", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Get Started", style = MaterialTheme.typography.titleMedium)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -104,11 +100,13 @@ fun SplashScreen(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .height(56.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = OnSurfaceWhite
+                ),
                 border = ButtonDefaults.outlinedButtonBorder(enabled = true),
-                shape = CircleShape
+                shape = MaterialTheme.shapes.extraLarge
             ) {
-                Text("Login", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Login", style = MaterialTheme.typography.titleMedium)
             }
         }
     }
