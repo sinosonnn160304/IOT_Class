@@ -76,6 +76,48 @@ fun AppNavHost(
             )
         }
 
+        // ================== ROUTINE LANDING SCREEN ==================
+        composable(Routes.RoutineLanding) {
+            RoutineLandingScreen(
+                onNavigateToCreate = { navController.navigate(Routes.RoutineTemplates) },
+                onNavigateToHome = {
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
+                    }
+                },
+                onNavigateToLoop = {
+                    // Loop needs a lightId, but we are in global context. 
+                    // For now, maybe navigate to Home or show a toast?
+                    // Or navigate to Loop with a default/first light?
+                    // Let's just navigate to Home for now as Loop is device-specific.
+                    navController.navigate(Routes.Home) 
+                },
+                onNavigateToSchedule = { /* Already here */ }
+            )
+        }
+
+        // ================== ROUTINE TEMPLATES SCREEN ==================
+        composable(Routes.RoutineTemplates) {
+            RoutineTemplatesScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEdit = { templateName ->
+                    navController.navigate(Routes.EditRoutine)
+                }
+            )
+        }
+
+        // ================== EDIT ROUTINE SCREEN ==================
+        composable(Routes.EditRoutine) {
+            EditRoutineScreen(
+                routineTitle = "New Routine",
+                onNavigateBack = { navController.popBackStack() },
+                onSave = { 
+                    // Save logic here
+                    navController.popBackStack(Routes.RoutineLanding, inclusive = false)
+                }
+            )
+        }
+
         // ================== LED CONTROL SCREEN ==================
         composable(Routes.LedControl) { backStackEntry ->
             val lightId = backStackEntry.arguments?.getString("lightId") ?: ""
@@ -90,7 +132,7 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.Schedule.replace("{lightId}", lightId))
+                    navController.navigate(Routes.RoutineLanding)
                 },
                 onNavigateToLoop = {
                     navController.navigate(Routes.Loop.replace("{lightId}", lightId))
@@ -102,7 +144,7 @@ fun AppNavHost(
             )
         }
 
-        // ================== SCHEDULE SCREEN ==================
+        // ================== SCHEDULE SCREEN (Legacy/Specific Device) ==================
         composable(Routes.Schedule) { backStackEntry ->
             val lightId = backStackEntry.arguments?.getString("lightId") ?: ""
             ScheduleScreen(
@@ -134,7 +176,7 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.Schedule.replace("{lightId}", lightId))
+                    navController.navigate(Routes.RoutineLanding)
                 },
                 onNavigateToSetTime = {
                     navController.navigate(Routes.SetTime.replace("{lightId}", lightId))
@@ -155,7 +197,7 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.Schedule.replace("{lightId}", lightId))
+                    navController.navigate(Routes.RoutineLanding)
                 },
                 onNavigateToLoop = {
                     navController.navigate(Routes.Loop.replace("{lightId}", lightId))

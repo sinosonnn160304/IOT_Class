@@ -28,8 +28,9 @@ data class RoutineTemplate(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateRoutineScreen(
-    onNavigateBack: () -> Unit
+fun RoutineTemplatesScreen(
+    onNavigateBack: () -> Unit,
+    onNavigateToEdit: (String) -> Unit // Pass template name or ID
 ) {
     val templates = listOf(
         RoutineTemplate("Bedtime wind-down", "Slowly dim the lights to prepare for sleep.", Icons.Default.Bedtime),
@@ -44,7 +45,7 @@ fun CreateRoutineScreen(
     )
 
     Scaffold(
-        containerColor = Color.Transparent, // Transparent to show global AppBackground
+        containerColor = Color.Transparent,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -60,42 +61,36 @@ fun CreateRoutineScreen(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent // Transparent to blend with gradient
+                    containerColor = Color.Transparent
                 )
             )
         }
     ) { paddingValues ->
-        Box(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 16.dp)
         ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(vertical = 16.dp)
-            ) {
-                items(templates) { template ->
-                    RoutineTemplateCard(template)
-                }
+            items(templates) { template ->
+                RoutineTemplateItem(template, onClick = { onNavigateToEdit(template.title) })
             }
         }
     }
 }
 
 @Composable
-fun RoutineTemplateCard(template: RoutineTemplate) {
-    ElevatedCard(
+fun RoutineTemplateItem(template: RoutineTemplate, onClick: () -> Unit) {
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* Handle selection */ },
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = SurfaceVariantDark
+            .clickable { onClick() },
+        colors = CardDefaults.cardColors(
+            containerColor = SurfaceVariantDark.copy(alpha = 0.6f)
         ),
-        shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.medium
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -105,13 +100,13 @@ fun RoutineTemplateCard(template: RoutineTemplate) {
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(PrimaryMint.copy(alpha = 0.1f)),
+                    .background(SurfaceVariantDark),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = template.icon,
                     contentDescription = null,
-                    tint = PrimaryMint,
+                    tint = OnSurfaceWhite,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -122,11 +117,12 @@ fun RoutineTemplateCard(template: RoutineTemplate) {
                 Text(
                     text = template.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = OnSurfaceWhite
+                    color = OnSurfaceWhite,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = template.description,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceGray
                 )
             }
