@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -20,6 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -120,7 +122,7 @@ fun LoginScreen(
                 Text(
                     text = "Log in",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PrimaryMint
+                    color = TextPrimary
                 )
             }
 
@@ -136,14 +138,17 @@ fun LoginScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OnSurfaceWhite,
-                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = PrimaryMint,
-                    unfocusedBorderColor = OnSurfaceGray,
+                    unfocusedBorderColor = CardBorder,
                     focusedLabelColor = PrimaryMint,
-                    unfocusedLabelColor = OnSurfaceGray,
-                    cursorColor = PrimaryMint
-                )
+                    unfocusedLabelColor = TextSecondary,
+                    cursorColor = PrimaryMint,
+                    focusedContainerColor = SurfaceElevated,
+                    unfocusedContainerColor = SurfaceElevated
+                ),
+                shape = RoundedCornerShape(16.dp)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -164,14 +169,17 @@ fun LoginScreen(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OnSurfaceWhite,
-                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = PrimaryMint,
-                    unfocusedBorderColor = OnSurfaceGray,
+                    unfocusedBorderColor = CardBorder,
                     focusedLabelColor = PrimaryMint,
-                    unfocusedLabelColor = OnSurfaceGray,
-                    cursorColor = PrimaryMint
-                )
+                    unfocusedLabelColor = TextSecondary,
+                    cursorColor = PrimaryMint,
+                    focusedContainerColor = SurfaceElevated,
+                    unfocusedContainerColor = SurfaceElevated
+                ),
+                shape = RoundedCornerShape(16.dp)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -221,14 +229,20 @@ fun LoginScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(((maxH.value * 0.07f).coerceIn(48f, 60f)).dp),
+                    .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryMint,
-                    contentColor = OnPrimaryDark
+                    contentColor = OnPrimaryLight
                 ),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
-                Text("Log In", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Log In",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -237,7 +251,7 @@ fun LoginScreen(
             Text(
                 text = "OR",
                 style = MaterialTheme.typography.labelLarge,
-                color = OnSurfaceGray
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -250,12 +264,13 @@ fun LoginScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SurfaceVariantDark,
-                    contentColor = OnSurfaceWhite
+                    containerColor = SurfaceElevated,
+                    contentColor = TextPrimary
                 ),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -279,12 +294,12 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Don't have an account? ", color = OnSurfaceGray)
+                Text("Don't have an account? ", color = TextSecondary)
                 TextButton(onClick = onNavigateToSignup) {
                     Text(
                         "Sign up now",
                         style = MaterialTheme.typography.labelLarge,
-                        color = AccentOrange
+                        color = PrimaryMint
                     )
                 }
             }

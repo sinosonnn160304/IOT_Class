@@ -7,11 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import com.example.healthtracker.ui.theme.BackgroundGradientBottom
+import com.example.healthtracker.ui.theme.BackgroundGradientMid
 import com.example.healthtracker.ui.theme.BackgroundGradientTop
 
 /**
- * Global background component to be used across the entire app.
- * Applies the unified vertical gradient: Dark Navy -> Deep Blue.
+ * Premium Smart Home Background
+ * Soft blue-gray gradient - bright, airy, and luxurious
  */
 @Composable
 fun AppBackground(
@@ -25,6 +26,7 @@ fun AppBackground(
                 brush = Brush.verticalGradient(
                     colors = listOf(
                         BackgroundGradientTop,
+                        BackgroundGradientMid,
                         BackgroundGradientBottom
                     )
                 )

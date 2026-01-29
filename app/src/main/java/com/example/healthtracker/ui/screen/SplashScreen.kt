@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,14 +35,14 @@ fun SplashScreen(
         ), label = "scale"
     )
 
-    // Background is handled globally by AppBackground in MainActivity
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 32.dp)
         ) {
             // Logo placeholder with animation
             Box(
@@ -51,15 +52,17 @@ fun SplashScreen(
                     .clip(CircleShape)
                     .background(
                         brush = Brush.radialGradient(
-                            colors = listOf(PrimaryMint, PrimaryMintDark)
+                            colors = listOf(PrimaryMintLight, PrimaryMint)
                         )
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "LED",
-                    color = OnPrimaryDark,
-                    style = MaterialTheme.typography.headlineLarge
+                    color = OnPrimaryLight,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold
+                    )
                 )
             }
 
@@ -67,46 +70,65 @@ fun SplashScreen(
 
             Text(
                 text = "Smart LED Control",
-                style = MaterialTheme.typography.headlineMedium,
-                color = OnSurfaceWhite
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = TextPrimary
             )
             
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = "Illumination at your fingertips",
                 style = MaterialTheme.typography.bodyLarge,
-                color = OnSurfaceGray
+                color = TextSecondary
             )
 
             Spacer(modifier = Modifier.height(64.dp))
 
+            // Get Started Button - Full rounded
             Button(
                 onClick = onNavigateToSignup,
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
+                    .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryMint,
-                    contentColor = OnPrimaryDark
+                    contentColor = OnPrimaryLight
                 ),
-                shape = MaterialTheme.shapes.extraLarge
+                shape = RoundedCornerShape(28.dp),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 2.dp
+                )
             ) {
-                Text("Get Started", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Get Started",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Login Button - Outlined rounded
             OutlinedButton(
                 onClick = onNavigateToLogin,
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
+                    .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = OnSurfaceWhite
+                    contentColor = TextPrimary
                 ),
                 border = ButtonDefaults.outlinedButtonBorder(enabled = true),
-                shape = MaterialTheme.shapes.extraLarge
+                shape = RoundedCornerShape(28.dp)
             ) {
-                Text("Login", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Login",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
         }
     }

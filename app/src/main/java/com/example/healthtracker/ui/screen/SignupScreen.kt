@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -77,7 +79,7 @@ fun SignupScreen(
                 Text(
                     text = "Sign up",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PrimaryMint
+                    color = TextPrimary
                 )
             }
 
@@ -91,14 +93,17 @@ fun SignupScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OnSurfaceWhite,
-                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = PrimaryMint,
-                    unfocusedBorderColor = OnSurfaceGray,
+                    unfocusedBorderColor = CardBorder,
                     focusedLabelColor = PrimaryMint,
-                    unfocusedLabelColor = OnSurfaceGray,
-                    cursorColor = PrimaryMint
-                )
+                    unfocusedLabelColor = TextSecondary,
+                    cursorColor = PrimaryMint,
+                    focusedContainerColor = SurfaceElevated,
+                    unfocusedContainerColor = SurfaceElevated
+                ),
+                shape = RoundedCornerShape(16.dp)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -119,14 +124,17 @@ fun SignupScreen(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OnSurfaceWhite,
-                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = PrimaryMint,
-                    unfocusedBorderColor = OnSurfaceGray,
+                    unfocusedBorderColor = CardBorder,
                     focusedLabelColor = PrimaryMint,
-                    unfocusedLabelColor = OnSurfaceGray,
-                    cursorColor = PrimaryMint
-                )
+                    unfocusedLabelColor = TextSecondary,
+                    cursorColor = PrimaryMint,
+                    focusedContainerColor = SurfaceElevated,
+                    unfocusedContainerColor = SurfaceElevated
+                ),
+                shape = RoundedCornerShape(16.dp)
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -147,17 +155,20 @@ fun SignupScreen(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = OnSurfaceWhite,
-                    unfocusedTextColor = OnSurfaceWhite,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = PrimaryMint,
-                    unfocusedBorderColor = OnSurfaceGray,
+                    unfocusedBorderColor = CardBorder,
                     focusedLabelColor = PrimaryMint,
-                    unfocusedLabelColor = OnSurfaceGray,
-                    cursorColor = PrimaryMint
-                )
+                    unfocusedLabelColor = TextSecondary,
+                    cursorColor = PrimaryMint,
+                    focusedContainerColor = SurfaceElevated,
+                    unfocusedContainerColor = SurfaceElevated
+                ),
+                shape = RoundedCornerShape(16.dp)
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // SIGN UP BUTTON
             Button(
@@ -174,24 +185,32 @@ fun SignupScreen(
                         }
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
                 enabled = email.isNotEmpty() && password.isNotEmpty() && password == confirmPassword,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryMint,
-                    contentColor = OnPrimaryDark,
-                    disabledContainerColor = SurfaceVariantDark,
-                    disabledContentColor = OnSurfaceGray
+                    contentColor = OnPrimaryLight,
+                    disabledContainerColor = SurfaceVariant,
+                    disabledContentColor = TextTertiary
                 ),
-                shape = MaterialTheme.shapes.large
+                shape = RoundedCornerShape(28.dp),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
             ) {
-                Text("Sign Up", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Sign Up",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             // FOOTER
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Already have an account? ", color = OnSurfaceGray)
+                Text("Already have an account? ", color = TextSecondary)
                 TextButton(
                     onClick = onNavigateToLogin,
                     modifier = Modifier.padding(0.dp)
@@ -199,7 +218,7 @@ fun SignupScreen(
                     Text(
                         "Sign in now",
                         style = MaterialTheme.typography.labelLarge,
-                        color = AccentOrange
+                        color = PrimaryMint
                     )
                 }
             }

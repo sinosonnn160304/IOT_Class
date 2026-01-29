@@ -14,6 +14,7 @@ fun AppNavHost(
     loginViewModel: LoginViewModel
 ) {
     val homeViewModel: com.example.healthtracker.viewmodel.HomeViewModel = viewModel()
+    val routineViewModel: RoutineViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -69,53 +70,92 @@ fun AppNavHost(
         composable(Routes.Home) {
             HomeScreen(
                 viewModel = homeViewModel,
+                routineViewModel = routineViewModel,
                 onNavigateToRoomSelection = { navController.navigate(Routes.RoomSelection) },
                 onNavigateToLedControl = { lightId ->
                     navController.navigate(Routes.LedControl.replace("{lightId}", lightId))
+                },
+                onNavigateToCreateRoutine = { roomId ->
+                    navController.navigate(Routes.RoutineTemplates.replace("{roomId}", roomId))
+                },
+                onNavigateToEditRoutine = { routine ->
+                    routineViewModel.editingRoutine = routine
+                    navController.navigate(Routes.EditRoutine)
+                },
+                onNavigateToRoutineDetail = { routine ->
+                    navController.navigate(Routes.RoutineDetail.replace("{routineId}", routine.id))
                 }
-            )
-        }
-
-        // ================== ROUTINE LANDING SCREEN ==================
-        composable(Routes.RoutineLanding) {
-            RoutineLandingScreen(
-                onNavigateToCreate = { navController.navigate(Routes.RoutineTemplates) },
-                onNavigateToHome = {
-                    navController.navigate(Routes.Home) {
-                        popUpTo(Routes.Home) { inclusive = true }
-                    }
-                },
-                onNavigateToLoop = {
-                    // Loop needs a lightId, but we are in global context. 
-                    // For now, maybe navigate to Home or show a toast?
-                    // Or navigate to Loop with a default/first light?
-                    // Let's just navigate to Home for now as Loop is device-specific.
-                    navController.navigate(Routes.Home) 
-                },
-                onNavigateToSchedule = { /* Already here */ }
             )
         }
 
         // ================== ROUTINE TEMPLATES SCREEN ==================
-        composable(Routes.RoutineTemplates) {
+        composable(Routes.RoutineTemplates) { backStackEntry ->
+            val roomId = backStackEntry.arguments?.getString("roomId") ?: ""
             RoutineTemplatesScreen(
+                roomId = roomId,
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToEdit = { templateName ->
-                    navController.navigate(Routes.EditRoutine)
+                onNavigateToEdit = { templateName, routineRoomId ->
+                    routineViewModel.editingRoutine = null // New routine based on template
+                    navController.navigate("edit_routine_new/$routineRoomId?template=$templateName")
                 }
             )
         }
 
-        // ================== EDIT ROUTINE SCREEN ==================
-        composable(Routes.EditRoutine) {
+        // ================== EDIT ROUTINE SCREEN (for new routines with roomId) ==================
+        composable("edit_routine_new/{roomId}?template={template}") { backStackEntry ->
+            val templateName = backStackEntry.arguments?.getString("template") ?: "New Routine"
+            val roomId = backStackEntry.arguments?.getString("roomId") ?: ""
             EditRoutineScreen(
-                routineTitle = "New Routine",
+                routineTitle = templateName,
+                routineViewModel = routineViewModel,
+                homeViewModel = homeViewModel,
+                roomId = roomId,
+                existingRoutine = null,
                 onNavigateBack = { navController.popBackStack() },
-                onSave = { 
-                    // Save logic here
-                    navController.popBackStack(Routes.RoutineLanding, inclusive = false)
+                onSave = {
+                    routineViewModel.editingRoutine = null
+                    navController.popBackStack(Routes.Home, inclusive = false)
                 }
             )
+        }
+
+        // ================== EDIT ROUTINE SCREEN (for editing existing) ==================
+        composable(Routes.EditRoutine) {
+            val existingRoutine = routineViewModel.editingRoutine
+            EditRoutineScreen(
+                routineTitle = existingRoutine?.title ?: "New Routine",
+                routineViewModel = routineViewModel,
+                homeViewModel = homeViewModel,
+                roomId = existingRoutine?.roomId ?: "",
+                existingRoutine = existingRoutine,
+                onNavigateBack = { navController.popBackStack() },
+                onSave = { 
+                    routineViewModel.editingRoutine = null
+                    navController.popBackStack(Routes.Home, inclusive = false)
+                }
+            )
+        }
+
+        // ================== ROUTINE DETAIL SCREEN ==================
+        composable(Routes.RoutineDetail) { backStackEntry ->
+            val routineId = backStackEntry.arguments?.getString("routineId") ?: ""
+            val routine = routineViewModel.routines.find { it.id == routineId }
+
+            if (routine != null) {
+                RoutineDetailScreen(
+                    routine = routine,
+                    routineViewModel = routineViewModel,
+                    homeViewModel = homeViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToEdit = {
+                        routineViewModel.editingRoutine = routine
+                        navController.navigate(Routes.EditRoutine)
+                    }
+                )
+            } else {
+                // Routine not found, go back
+                navController.popBackStack()
+            }
         }
 
         // ================== LED CONTROL SCREEN ==================
@@ -132,7 +172,9 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.RoutineLanding)
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
+                    }
                 },
                 onNavigateToLoop = {
                     navController.navigate(Routes.Loop.replace("{lightId}", lightId))
@@ -177,7 +219,9 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.RoutineLanding)
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
+                    }
                 },
                 onNavigateToSetTime = {
                     navController.navigate(Routes.SetTime.replace("{lightId}", lightId))
@@ -198,7 +242,9 @@ fun AppNavHost(
                     }
                 },
                 onNavigateToSchedule = {
-                    navController.navigate(Routes.RoutineLanding)
+                    navController.navigate(Routes.Home) {
+                        popUpTo(Routes.Home) { inclusive = true }
+                    }
                 },
                 onNavigateToLoop = {
                     navController.navigate(Routes.Loop.replace("{lightId}", lightId))

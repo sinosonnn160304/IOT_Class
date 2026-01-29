@@ -46,6 +46,8 @@ android {
 
 dependencies {
 
+    // WorkManager for background scheduling
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     implementation(libs.firebase.database)
     // Core library desugaring for java.time API support on API < 26

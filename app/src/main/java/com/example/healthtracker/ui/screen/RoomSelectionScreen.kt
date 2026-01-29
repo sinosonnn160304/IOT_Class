@@ -3,86 +3,109 @@ package com.example.healthtracker.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.healthtracker.ui.theme.*
 
+// Room data with assigned pastel color
+data class RoomOption(
+    val name: String,
+    val pastelColor: Color
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RoomSelectionScreen(
     viewModel: com.example.healthtracker.viewmodel.HomeViewModel,
     onNavigateToMain: () -> Unit
 ) {
     val rooms = listOf(
-        "Living Room", "Bedroom", "Dining Room",
-        "Kitchen", "Bathroom", "Office", "Garage",
-        "Hallway", "Laundry", "Outdoor", "Walk-in",
-        "Nursery", "Guest Room", "Basement"
+        RoomOption("Living Room", PastelPink),
+        RoomOption("Bedroom", PastelPeach),
+        RoomOption("Dining Room", PastelMint),
+        RoomOption("Kitchen", PastelPink),
+        RoomOption("Bathroom", PastelPeach),
+        RoomOption("Office", PastelMint),
+        RoomOption("Garage", PastelLavender),
+        RoomOption("Hallway", PastelBlue),
+        RoomOption("Laundry", PastelPeach),
+        RoomOption("Outdoor", PastelMint),
+        RoomOption("Walk-in", PastelLavender),
+        RoomOption("Nursery", PastelBlue),
+        RoomOption("Guest Room", PastelPeach),
+        RoomOption("Basement", PastelMint)
     )
 
     var selectedRooms by remember { mutableStateOf(viewModel.rooms.map { it.name }.toSet()) }
 
-    // Background is handled globally by AppBackground in MainActivity
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp)
+                .padding(horizontal = 24.dp)
         ) {
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(80.dp))
 
+            // Title
             Text(
                 text = "Add rooms",
-                style = MaterialTheme.typography.displaySmall,
-                color = OnSurfaceWhite
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = TextPrimary
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
+            // Subtitle
             Text(
                 text = "Select rooms to add them to your home.\nYou can rename them later.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = OnSurfaceGray
+                color = TextSecondary,
+                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.3
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-            // Grid of rooms using LazyVerticalGrid
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 120.dp),
+            // Flow layout for chips (wrapping rows)
+            FlowRow(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(rooms) { room ->
-                    val isSelected = selectedRooms.contains(room)
+                rooms.forEach { room ->
+                    val isSelected = selectedRooms.contains(room.name)
                     RoomChip(
-                        name = room,
+                        name = room.name,
                         isSelected = isSelected,
+                        selectedColor = room.pastelColor,
                         onClick = {
                             selectedRooms = if (isSelected) {
-                                selectedRooms - room
+                                selectedRooms - room.name
                             } else {
-                                selectedRooms + room
+                                selectedRooms + room.name
                             }
                         }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // Save Button
+            // Save Button - Full width rounded
             Button(
                 onClick = {
                     viewModel.setRooms(selectedRooms)
@@ -90,24 +113,29 @@ fun RoomSelectionScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
-                shape = MaterialTheme.shapes.extraLarge,
+                    .height(56.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryMint,
-                    contentColor = OnPrimaryDark,
-                    disabledContainerColor = SurfaceVariantDark,
-                    disabledContentColor = OnSurfaceGray
+                    contentColor = OnPrimaryLight,
+                    disabledContainerColor = SurfaceVariant,
+                    disabledContentColor = TextTertiary
                 ),
                 enabled = selectedRooms.isNotEmpty(),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 2.dp,
+                    pressedElevation = 4.dp
+                )
             ) {
                 Text(
                     text = if (selectedRooms.isEmpty()) "Select at least one room" else "Save",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }
@@ -116,28 +144,31 @@ fun RoomSelectionScreen(
 fun RoomChip(
     name: String,
     isSelected: Boolean,
+    selectedColor: Color,
     onClick: () -> Unit
 ) {
     val backgroundColor = if (isSelected) {
-        PrimaryMint.copy(alpha = 0.9f)
+        selectedColor
     } else {
-        SurfaceVariantDark.copy(alpha = 0.6f)
+        SurfaceElevated // Dark surface when unselected
     }
 
-    val textColor = if (isSelected) OnPrimaryDark else OnSurfaceWhite
+    val textColor = if (isSelected) OnPrimaryLight else TextSecondary
 
     Box(
         modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
+            .clip(RoundedCornerShape(24.dp))
             .background(backgroundColor)
             .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = name,
             color = textColor,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal
+            )
         )
     }
 }

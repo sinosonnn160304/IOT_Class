@@ -12,8 +12,9 @@ object Routes {
     const val SetTime = "set_time/{lightId}"
     const val RoomSelection = "room_selection"
     
-    // New Routine Flow
-    const val RoutineLanding = "routine_landing"
-    const val RoutineTemplates = "routine_templates"
+    // Routine Flow with Room support
+    const val RoutineTemplates = "routine_templates/{roomId}"
     const val EditRoutine = "edit_routine"
+    const val EditRoutineWithRoom = "edit_routine/{roomId}"
+    const val RoutineDetail = "routine_detail/{routineId}"
 }

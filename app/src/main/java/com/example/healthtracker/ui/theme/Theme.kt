@@ -17,62 +17,73 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 /**
- * Material 3 Dark Color Scheme for Smart LED App
- * Unified design with soft mint primary and dark gradient background
+ * Premium Smart Home Dark Color Scheme
+ * Dark navy blue with mint accents - matching original design
  */
-private val SmartLedDarkColorScheme = darkColorScheme(
-    // Primary - Soft Mint/Green
+private val SmartHomeDarkColorScheme = darkColorScheme(
+    // Primary - Soft Mint
     primary = PrimaryMint,
-    onPrimary = OnPrimaryDark,
+    onPrimary = OnPrimaryLight,
     primaryContainer = PrimaryMintDark,
-    onPrimaryContainer = OnPrimaryDark,
-    
-    // Secondary - Accent Cyan
+    onPrimaryContainer = OnPrimaryLight,
+
+    // Secondary - Soft Cyan
     secondary = AccentCyan,
-    onSecondary = OnPrimaryDark,
-    secondaryContainer = AccentBlue,
-    onSecondaryContainer = OnPrimaryDark,
-    
-    // Tertiary - Accent Purple
-    tertiary = AccentPurple,
-    onTertiary = OnSurfaceWhite,
-    tertiaryContainer = AccentPurple,
-    onTertiaryContainer = OnSurfaceWhite,
-    
-    // Background - Will be overridden by gradient
+    onSecondary = OnPrimaryLight,
+    secondaryContainer = AccentSky,
+    onSecondaryContainer = OnPrimaryLight,
+
+    // Tertiary - Soft Lavender
+    tertiary = AccentLavender,
+    onTertiary = OnPrimaryLight,
+    tertiaryContainer = AccentLavender,
+    onTertiaryContainer = OnPrimaryLight,
+
+    // Background - Dark Navy
     background = BackgroundGradientTop,
-    onBackground = OnSurfaceWhite,
-    
-    // Surface - Dark bluish-gray
-    surface = SurfaceDark,
-    onSurface = OnSurfaceWhite,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceGray,
-    surfaceContainer = SurfaceContainerDark,
-    
-    // Error
-    error = ErrorRed,
-    onError = OnSurfaceWhite,
-    
+    onBackground = TextPrimary,
+
+    // Surface - Dark
+    surface = SurfaceLight,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = TextSecondary,
+    surfaceContainer = SurfaceContainer,
+    surfaceContainerHigh = SurfaceElevated,
+    surfaceContainerHighest = CardBackground,
+
+    // Error - Soft Red
+    error = ErrorSoft,
+    onError = TextOnDark,
+
     // Outline
-    outline = OnSurfaceDim,
-    outlineVariant = OnSurfaceGray
+    outline = CardBorder,
+    outlineVariant = UnselectedBorder,
+
+    // Inverse
+    inverseSurface = TextPrimary,
+    inverseOnSurface = BackgroundGradientTop,
+    inversePrimary = PrimaryMintLight
 )
 
 /**
- * Light color scheme (optional, app is primarily dark)
+ * Light color scheme (optional)
  */
-private val SmartLedLightColorScheme = lightColorScheme(
-    primary = PrimaryMintDark,
-    onPrimary = OnPrimaryDark,
+private val SmartHomeLightColorScheme = lightColorScheme(
+    primary = PrimaryMint,
+    onPrimary = OnPrimaryLight,
     secondary = AccentCyan,
-    tertiary = AccentPurple
+    tertiary = AccentLavender,
+    background = Color(0xFFE8EDF2),
+    surface = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF1E2D3D),
+    onSurface = Color(0xFF1E2D3D)
 )
 
 @Composable
 fun SmartLedTheme(
-    darkTheme: Boolean = true,  // Force dark theme by default
-    dynamicColor: Boolean = false,  // Disable dynamic color to maintain consistent branding
+    darkTheme: Boolean = true,  // Use DARK theme by default (matching original design)
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -80,14 +91,15 @@ fun SmartLedTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> SmartLedDarkColorScheme
-        else -> SmartLedLightColorScheme
+        darkTheme -> SmartHomeDarkColorScheme
+        else -> SmartHomeLightColorScheme
     }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
+            // Dark status bar for dark theme
             window.statusBarColor = BackgroundGradientTop.toArgb()
             window.navigationBarColor = BackgroundGradientBottom.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false

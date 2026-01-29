@@ -80,13 +80,22 @@ data class ScheduleData(
 // Routine for multi-device automation
 data class RoutineData(
     val id: String = "",
+    val roomId: String = "", // Room this routine belongs to (empty = global)
     val title: String = "",
+    val description: String = "",
     val iconId: String = "Bedtime", // Corresponding to RoutineTemplate titles
+    @get:com.google.firebase.database.PropertyName("isEnabled")
     val isEnabled: Boolean = true,
     val brightness: Float = 0.5f,
     val color: LedColor = LedColor(255, 255, 255),
     val targetDeviceIds: List<String> = emptyList(), // All lights or specific ones
-    val isOn: Boolean = true
+    @get:com.google.firebase.database.PropertyName("isOn")
+    val isOn: Boolean = true,
+    // Schedule fields
+    val hour: Int = 18,
+    val minute: Int = 0,
+    val repeatDays: List<Int> = listOf(0, 1, 2, 3, 4, 5, 6), // 0=Sunday, 6=Saturday
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 // Legacy Schedule for backward compatibility
